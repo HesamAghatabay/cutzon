@@ -18,7 +18,7 @@ Source of truth for rules. Items marked OPEN are not decided yet.
 - Customer wallet: charged through a payment gateway (gateway OPEN). Each booking deducts the commission.
 - No-show: a fixed minimum balance is required to book; on a no-show a fixed penalty is deducted and paid to the barber.
 - The service itself is paid in person; barbers set their own prices. Online payment of the service may come later.
-- Currency unit: OPEN (Rial or Toman, one unit everywhere).
+- Currency unit: Toman (IRT) everywhere; converted to Rial only in the payment gateway adapter.
 
 ## Scheduling
 

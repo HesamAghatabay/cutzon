@@ -1,6 +1,6 @@
 # CUTZONE: core ERD (13 tables)
 
-Approved base design. Spatie Permission and Passport tables are created by their packages and are not listed. Times are UTC. Money columns are BIGINT in one unit (OPEN: Rial or Toman).
+Approved base design. Spatie Permission and Passport tables are created by their packages and are not listed. Times are UTC. Money columns are BIGINT in one unit (Toman, IRT).
 
 ```mermaid
 erDiagram

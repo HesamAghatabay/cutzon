@@ -12,9 +12,9 @@ CUTZONE is a booking marketplace for men's barbershops (Iran, Persian UI, RTL). 
 
 ## Layout
 
-- B_cutzone/  Laravel app (backend)
-- F_cutzone/  Quasar app (frontend)
-- docs/  ERD, decisions, roadmap
+- B_cutzone/ Laravel app (backend)
+- F_cutzone/ Quasar app (frontend)
+- docs/ ERD, decisions, roadmap
 
 ## Working rules (most important)
 
@@ -29,7 +29,7 @@ CUTZONE is a booking marketplace for men's barbershops (Iran, Persian UI, RTL). 
 
 ## Domain rules (details in docs/decisions.md)
 
-- Money: integers (BIGINT) in one fixed unit. Rial or Toman is still undecided, ask before writing money code.
+- Money: integers (BIGINT) in Toman (currency code IRT) everywhere in the app and database. Convert to Rial (1 Toman = 10 Rial) only inside the payment gateway adapter.
 - Time: store UTC, each salon has a timezone (default Asia/Tehran), Jalali dates only for display.
 - No hard deletes. Use status or soft deletes. Use public_id (ULID/UUID) in URLs and APIs, never the numeric id.
 - Wallet: immutable ledger (wallet_transactions), two rows per movement sharing a group_id, a system wallet for the platform, holds in wallet_holds, idempotency_key on every payment effect.

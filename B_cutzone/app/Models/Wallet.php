@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Wallet extends Model
 {
     /**
-     * Money unit used everywhere. Decision pending: IRT (Toman) or IRR (Rial).
+     * Money unit used everywhere: IRT (Toman). Convert to Rial only at the payment gateway.
      */
     public const DEFAULT_CURRENCY = 'IRT';
 
