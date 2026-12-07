@@ -59,9 +59,9 @@ class OtpService
     }
 
     /**
-     * Check the code and return the user (created on first login).
+     * Check the code and return the user. A new user is created on first login unless registration is turned off.
      */
-    public function verify(string $phone, string $code): User
+    public function verify(string $phone, string $code, bool $register = true): User
     {
         $phone = $this->normalize($phone);
         $key = $this->cacheKey($phone);
@@ -88,15 +88,19 @@ class OtpService
 
         Cache::forget($key);
 
-        return $this->loginOrRegister($phone);
+        return $this->loginOrRegister($phone, $register);
     }
 
-    private function loginOrRegister(string $phone): User
+    private function loginOrRegister(string $phone, bool $register): User
     {
         $user = User::withTrashed()->where('phone', $phone)->first();
 
         if ($user !== null && ($user->trashed() || $user->status !== User::STATUS_ACTIVE)) {
             throw new OtpException('This account is disabled.', 403);
+        }
+
+        if ($user === null && ! $register) {
+            throw new OtpException('This account is not allowed.', 403);
         }
 
         $isNew = $user === null;

@@ -133,6 +133,20 @@ class OtpServiceTest extends TestCase
         }
     }
 
+    public function test_verify_without_registration_does_not_create_a_user(): void
+    {
+        $this->otp->request('09120000001');
+
+        try {
+            $this->otp->verify('09120000001', $this->sms->lastCode(), register: false);
+            $this->fail('An unknown phone must not be registered.');
+        } catch (OtpException $e) {
+            $this->assertSame(403, $e->httpStatus);
+        }
+
+        $this->assertNull(User::where('phone', '09120000001')->first());
+    }
+
     public function test_invalid_phone_number_is_rejected(): void
     {
         $this->expectException(OtpException::class);

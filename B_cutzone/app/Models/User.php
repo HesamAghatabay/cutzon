@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -13,7 +16,7 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements OAuthenticatable
+class User extends Authenticatable implements FilamentUser, HasName, OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
@@ -39,6 +42,27 @@ class User extends Authenticatable implements OAuthenticatable
         return [
             'phone_verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Panel "admin": phones listed in ADMIN_PHONES. Panel "salon": active members of a salon.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if ($this->status !== self::STATUS_ACTIVE) {
+            return false;
+        }
+
+        return match ($panel->getId()) {
+            'admin' => in_array($this->phone, config('cutzone.admin_phones', []), true),
+            'salon' => $this->salonMembers()->where('status', 'active')->whereNull('left_at')->exists(),
+            default => false,
+        };
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name ?: $this->phone;
     }
 
     public function salonMembers(): HasMany
