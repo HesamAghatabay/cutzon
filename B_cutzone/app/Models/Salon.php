@@ -12,6 +12,10 @@ class Salon extends Model
 {
     use SoftDeletes;
 
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_SUSPENDED = 'suspended';
+
     protected $fillable = [
         'name',
         'slug',

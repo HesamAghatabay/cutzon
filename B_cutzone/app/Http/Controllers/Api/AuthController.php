@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Exceptions\OtpException;
+use App\Exceptions\SmsException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpService;
@@ -25,6 +26,8 @@ class AuthController extends Controller
             $this->otp->request($data['phone']);
         } catch (OtpException $e) {
             return response()->json(['message' => $e->getMessage()], $e->httpStatus);
+        } catch (SmsException) {
+            return response()->json(['message' => 'The SMS service is unavailable. Try again shortly.'], 503);
         }
 
         return response()->json(['message' => 'Code sent.']);

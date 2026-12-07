@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\WalletController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,4 +18,15 @@ Route::prefix('auth')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });
+});
+Route::get('cities', [CatalogController::class, 'cities']);
+Route::get('salons', [CatalogController::class, 'salons']);
+Route::get('salons/{salon:slug}', [CatalogController::class, 'salon']);
+Route::get('salons/{salon:slug}/barbers/{member}/slots', [CatalogController::class, 'slots'])->scopeBindings();
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('wallet', [WalletController::class, 'show']);
+    Route::get('bookings', [BookingController::class, 'index']);
+    Route::post('bookings', [BookingController::class, 'store']);
+    Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel']);
 });

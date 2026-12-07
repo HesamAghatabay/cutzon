@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AvailabilitySlot extends Model
 {
@@ -34,5 +35,10 @@ class AvailabilitySlot extends Model
     public function shiftTemplate(): BelongsTo
     {
         return $this->belongsTo(ShiftTemplate::class);
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
     }
 }

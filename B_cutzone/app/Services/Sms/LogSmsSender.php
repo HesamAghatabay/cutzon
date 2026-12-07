@@ -7,7 +7,6 @@ use RuntimeException;
 
 /**
  * Development sender: writes messages (including OTP codes) to the log.
- * Replace it with the real SMS panel sender before production.
  */
 class LogSmsSender implements SmsSender
 {
@@ -18,8 +17,14 @@ class LogSmsSender implements SmsSender
         }
     }
 
-    public function send(string $phone, string $message): void
+    public function sendTemplate(string $phone, string $template, array $params = []): void
     {
-        Log::info('SMS to '.$phone.': '.$message);
+        $text = (string) config('sms.log_templates.'.$template, $template);
+
+        foreach ($params as $key => $value) {
+            $text = str_replace('{'.$key.'}', (string) $value, $text);
+        }
+
+        Log::info('SMS ['.$template.'] to '.$phone.': '.$text);
     }
 }

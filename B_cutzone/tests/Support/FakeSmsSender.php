@@ -2,22 +2,30 @@
 
 namespace Tests\Support;
 
+use App\Exceptions\SmsException;
 use App\Services\Sms\SmsSender;
 
 class FakeSmsSender implements SmsSender
 {
-    /** @var array<int, array{0: string, 1: string}> */
+    /** @var array<int, array{phone: string, template: string, params: array}> */
     public array $messages = [];
 
-    public function send(string $phone, string $message): void
+    /** @var array<int, string> */
+    public array $failTemplates = [];
+
+    public function sendTemplate(string $phone, string $template, array $params = []): void
     {
-        $this->messages[] = [$phone, $message];
+        if (in_array($template, $this->failTemplates, true)) {
+            throw new SmsException('Fake SMS failure.');
+        }
+
+        $this->messages[] = ['phone' => $phone, 'template' => $template, 'params' => $params];
     }
 
     public function lastCode(): string
     {
-        preg_match('/\d{6}/', end($this->messages)[1], $matches);
+        $last = end($this->messages);
 
-        return $matches[0];
+        return (string) $last['params']['code'];
     }
 }

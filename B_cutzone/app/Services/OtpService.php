@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\OtpException;
+use App\Exceptions\SmsException;
 use App\Models\User;
 use App\Services\Sms\SmsSender;
 use App\Support\PhoneNumber;
@@ -51,7 +52,7 @@ class OtpService
             now()->addSeconds(self::TTL_SECONDS),
         );
 
-        $this->sms->send($phone, 'کد ورود شما به CUTZONE: '.$code);
+        $this->sms->sendTemplate($phone, 'otp', ['code' => $code]);
 
         RateLimiter::hit($this->resendKey($phone), self::RESEND_SECONDS);
         RateLimiter::hit($this->hourKey($phone), 3600);
@@ -113,7 +114,11 @@ class OtpService
         $this->wallets->walletFor($user);
 
         if ($isNew) {
-            $this->sms->send($phone, 'به CUTZONE خوش آمدید.');
+            try {
+                $this->sms->sendTemplate($phone, 'welcome', ['name' => $user->name ?: 'کاربر']);
+            } catch (SmsException $e) {
+                report($e);
+            }
         }
 
         return $user;

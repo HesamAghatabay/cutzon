@@ -34,8 +34,9 @@ class OtpServiceTest extends TestCase
         $this->otp->request('۰۹۱۲۰۰۰۰۰۰۱');
 
         $this->assertCount(1, $this->sms->messages);
-        $this->assertSame('09120000001', $this->sms->messages[0][0]);
-        $this->assertMatchesRegularExpression('/\d{6}/', $this->sms->messages[0][1]);
+        $this->assertSame('09120000001', $this->sms->messages[0]['phone']);
+        $this->assertSame('otp', $this->sms->messages[0]['template']);
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $this->sms->messages[0]['params']['code']);
     }
 
     public function test_correct_code_creates_the_user_with_a_wallet_and_sends_a_welcome_sms(): void
@@ -48,6 +49,16 @@ class OtpServiceTest extends TestCase
         $this->assertNotNull($user->phone_verified_at);
         $this->assertNotNull($user->wallet);
         $this->assertCount(2, $this->sms->messages);
+    }
+
+    public function test_login_succeeds_even_if_the_welcome_sms_fails(): void
+    {
+        $this->sms->failTemplates = ['welcome'];
+
+        $this->otp->request('09120000001');
+        $user = $this->otp->verify('09120000001', $this->sms->lastCode());
+
+        $this->assertSame('09120000001', $user->phone);
     }
 
     public function test_second_login_does_not_send_a_welcome_sms(): void
