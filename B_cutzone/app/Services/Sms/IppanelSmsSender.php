@@ -47,6 +47,7 @@ class IppanelSmsSender implements SmsSender
                 'template' => $template,
                 'http_status' => $response->status(),
                 'message_code' => $response->json('meta.message_code'),
+                'body' => \Illuminate\Support\Str::limit($response->body(), 500),
             ]);
 
             throw new SmsException('The SMS could not be sent.');
