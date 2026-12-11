@@ -32,9 +32,15 @@ class PasswordLogin extends Login
     {
         return TextInput::make('phone')
             ->label('شماره موبایل')
-            ->tel()
             ->required()
             ->autocomplete('tel')
+            ->extraInputAttributes(['inputmode' => 'tel', 'dir' => 'ltr'])
+            ->dehydrateStateUsing(fn($state) => PhoneNumber::normalize((string) $state) ?? $state)
+            ->rule(fn() => function (string $attribute, $value, \Closure $fail): void {
+                if (PhoneNumber::normalize((string) $value) === null) {
+                    $fail('شماره موبایل معتبر نیست.');
+                }
+            })
             ->autofocus();
     }
 
