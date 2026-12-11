@@ -8,9 +8,9 @@ use Illuminate\Console\Command;
 
 class MakeAdmin extends Command
 {
-    protected $signature = 'cutzone:make-admin {phone}';
+    protected $signature = 'cutzone:make-admin {phone} {--reset-password : Ask for a new password even if one exists}';
 
-    protected $description = 'Create (or check) a user that can sign in to the admin panel.';
+    protected $description = 'Create (or check) a user that can sign in to the admin panel with phone and password.';
 
     public function handle(): int
     {
@@ -31,6 +31,24 @@ class MakeAdmin extends Command
             $this->error('This user is not active.');
 
             return self::FAILURE;
+        }
+
+        if ($user->password === null || $this->option('reset-password')) {
+            $password = (string) $this->secret('Password (at least 8 characters)');
+
+            if (strlen($password) < 8) {
+                $this->error('The password is too short.');
+
+                return self::FAILURE;
+            }
+
+            if ($password !== (string) $this->secret('Repeat the password')) {
+                $this->error('The passwords do not match.');
+
+                return self::FAILURE;
+            }
+
+            $user->update(['password' => $password]);
         }
 
         if (! in_array($phone, config('cutzone.admin_phones', []), true)) {

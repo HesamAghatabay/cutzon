@@ -33,14 +33,20 @@ class User extends Authenticatable implements FilamentUser, HasName, OAuthentica
     protected $fillable = [
         'phone',
         'name',
+        'password',
         'status',
         'phone_verified_at',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     protected function casts(): array
     {
         return [
             'phone_verified_at' => 'datetime',
+            'password' => 'hashed',
         ];
     }
 

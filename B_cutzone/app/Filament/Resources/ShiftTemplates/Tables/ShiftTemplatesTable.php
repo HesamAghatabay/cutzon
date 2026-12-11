@@ -17,27 +17,19 @@ class ShiftTemplatesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('نام قالب')
                     ->searchable(),
                 TextColumn::make('start_time')
-                    ->time()
-                    ->sortable(),
+                    ->label('شروع')
+                    ->time('H:i'),
                 TextColumn::make('end_time')
-                    ->time()
-                    ->sortable(),
+                    ->label('پایان')
+                    ->time('H:i'),
                 IconColumn::make('is_active')
+                    ->label('فعال')
                     ->boolean(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('start_time')
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

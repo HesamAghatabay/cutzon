@@ -30,3 +30,5 @@ Route::middleware('auth:api')->group(function () {
     Route::post('bookings', [BookingController::class, 'store']);
     Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel']);
 });
+Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1');

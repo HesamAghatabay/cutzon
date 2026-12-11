@@ -12,9 +12,15 @@ class CityForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
+                    ->label('نام شهر')
+                    ->required()
+                    ->maxLength(100),
                 TextInput::make('slug')
-                    ->required(),
+                    ->label('نشانی (انگلیسی)')
+                    ->required()
+                    ->maxLength(100)
+                    ->alphaDash()
+                    ->unique(ignoreRecord: true),
             ]);
     }
 }

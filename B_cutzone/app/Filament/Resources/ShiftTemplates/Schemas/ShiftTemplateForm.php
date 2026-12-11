@@ -14,13 +14,21 @@ class ShiftTemplateForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
+                    ->label('نام قالب (مثلاً صبح)')
+                    ->required()
+                    ->maxLength(100),
                 TimePicker::make('start_time')
+                    ->label('شروع')
+                    ->seconds(false)
                     ->required(),
                 TimePicker::make('end_time')
-                    ->required(),
+                    ->label('پایان')
+                    ->seconds(false)
+                    ->required()
+                    ->after('start_time'),
                 Toggle::make('is_active')
-                    ->required(),
+                    ->label('فعال')
+                    ->default(true),
             ]);
     }
 }

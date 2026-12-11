@@ -21,6 +21,16 @@ class AuthEndpointsTest extends TestCase
         $this->sms = new FakeSmsSender();
         $this->app->instance(SmsSender::class, $this->sms);
         $this->seed(SystemWalletSeeder::class);
+
+        config(['cutzone.otp_login_enabled' => true]);
+    }
+
+    public function test_otp_endpoints_are_disabled_by_default(): void
+    {
+        config(['cutzone.otp_login_enabled' => false]);
+
+        $this->postJson('/api/auth/otp/request', ['phone' => '09120000001'])->assertNotFound();
+        $this->postJson('/api/auth/otp/verify', ['phone' => '09120000001', 'code' => '123456'])->assertNotFound();
     }
 
     public function test_request_endpoint_sends_a_code_and_throttles_the_second_call(): void

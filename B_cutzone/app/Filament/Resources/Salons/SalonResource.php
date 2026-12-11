@@ -6,6 +6,7 @@ use App\Filament\Resources\Salons\Pages\CreateSalon;
 use App\Filament\Resources\Salons\Pages\EditSalon;
 use App\Filament\Resources\Salons\Pages\ListSalons;
 use App\Filament\Resources\Salons\Pages\ViewSalon;
+use App\Filament\Resources\Salons\RelationManagers\MembersRelationManager;
 use App\Filament\Resources\Salons\Schemas\SalonForm;
 use App\Filament\Resources\Salons\Schemas\SalonInfolist;
 use App\Filament\Resources\Salons\Tables\SalonsTable;
@@ -22,9 +23,15 @@ class SalonResource extends Resource
 {
     protected static ?string $model = Salon::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $modelLabel = 'سالن';
+
+    protected static ?string $pluralModelLabel = 'سالن‌ها';
+
+    protected static ?string $navigationLabel = 'سالن‌ها';
 
     public static function form(Schema $schema): Schema
     {
@@ -44,7 +51,7 @@ class SalonResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            MembersRelationManager::class,
         ];
     }
 
