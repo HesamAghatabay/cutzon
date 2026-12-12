@@ -21,4 +21,14 @@ abstract class TestCase extends BaseTestCase
 
         parent::setUp();
     }
+    protected function setUpTraits()
+    {
+        $connection = config('database.default');
+
+        if (config("database.connections.{$connection}.database") !== 'cutzone_testing') {
+            throw new \RuntimeException('Tests must run on the cutzone_testing database (check phpunit.xml and config cache).');
+        }
+
+        return parent::setUpTraits();
+    }
 }
