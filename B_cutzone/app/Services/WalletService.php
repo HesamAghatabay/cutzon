@@ -68,7 +68,7 @@ class WalletService
             $this->walletFor($payment->user),
             $payment->amount,
             WalletTransaction::TYPE_TOPUP,
-            'payment:'.$payment->id,
+            'payment:' . $payment->id,
             payment: $payment,
             allowOverdraft: true,
         );
@@ -104,14 +104,23 @@ class WalletService
 
         try {
             return DB::transaction(function () use (
-                $from, $to, $amount, $type, $idempotencyKey, $fromBucket, $toBucket, $booking, $payment, $allowOverdraft
+                $from,
+                $to,
+                $amount,
+                $type,
+                $idempotencyKey,
+                $fromBucket,
+                $toBucket,
+                $booking,
+                $payment,
+                $allowOverdraft
             ) {
                 $ids = [$from->id, $to->id];
                 sort($ids);
                 Wallet::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
 
                 $existing = WalletTransaction::query()
-                    ->where('idempotency_key', $idempotencyKey.':debit')
+                    ->where('idempotency_key', $idempotencyKey . ':debit')
                     ->first();
 
                 if ($existing !== null) {
@@ -119,7 +128,7 @@ class WalletService
                 }
 
                 if (! $allowOverdraft && $this->available($from, $fromBucket) < $amount) {
-                    throw new InsufficientFundsException('Insufficient funds in wallet #'.$from->id.'.');
+                    throw new InsufficientFundsException('Insufficient funds in wallet #' . $from->id . '.');
                 }
 
                 $group = (string) Str::ulid();
@@ -132,7 +141,7 @@ class WalletService
                     'amount' => -$amount,
                     'booking_id' => $booking?->id,
                     'payment_id' => $payment?->id,
-                    'idempotency_key' => $idempotencyKey.':debit',
+                    'idempotency_key' => $idempotencyKey . ':debit',
                 ]);
 
                 WalletTransaction::create([
@@ -143,14 +152,14 @@ class WalletService
                     'amount' => $amount,
                     'booking_id' => $booking?->id,
                     'payment_id' => $payment?->id,
-                    'idempotency_key' => $idempotencyKey.':credit',
+                    'idempotency_key' => $idempotencyKey . ':credit',
                 ]);
 
                 return $group;
             });
         } catch (UniqueConstraintViolationException $e) {
             $existing = WalletTransaction::query()
-                ->where('idempotency_key', $idempotencyKey.':debit')
+                ->where('idempotency_key', $idempotencyKey . ':debit')
                 ->first();
 
             if ($existing !== null) {
@@ -185,7 +194,7 @@ class WalletService
             }
 
             if ($this->available($wallet, WalletTransaction::BUCKET_TOPUP) < $amount) {
-                throw new InsufficientFundsException('Insufficient funds to hold in wallet #'.$wallet->id.'.');
+                throw new InsufficientFundsException('Insufficient funds to hold in wallet #' . $wallet->id . '.');
             }
 
             return WalletHold::create([
@@ -225,7 +234,7 @@ class WalletService
 
             if ($locked->status === WalletHold::STATUS_CAPTURED) {
                 $existing = WalletTransaction::query()
-                    ->where('idempotency_key', $idempotencyKey.':debit')
+                    ->where('idempotency_key', $idempotencyKey . ':debit')
                     ->first();
 
                 if ($existing !== null) {
@@ -257,7 +266,8 @@ class WalletService
     private function systemWallet(string $phone): Wallet
     {
         return Wallet::query()
-            ->whereHas('user', fn ($query) => $query->where('phone', $phone))
-            ->firstOrFail();
+            ->whereHas('user', fn($query) => $query->where('phone', $phone))
+            ->first()
+            ?? throw new \RuntimeException('System wallet "' . $phone . '" is missing. Run: php artisan db:seed --class=SystemWalletSeeder');
     }
 }

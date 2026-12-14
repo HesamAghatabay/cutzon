@@ -23,6 +23,9 @@ class ShiftTemplateResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'name';
+    protected static ?string $navigationLabel = 'قالب های شیفت';
+    protected static ?string $modelLabel = 'قالب های شیفت';
+    protected static ?string $pluralModelLabel = 'قالب شیفت';
 
     public static function form(Schema $schema): Schema
     {
