@@ -80,4 +80,10 @@ class User extends Authenticatable implements FilamentUser, HasName, OAuthentica
     {
         return $this->hasOne(Wallet::class);
     }
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            Wallet::firstOrCreate(['user_id' => $user->id], ['currency' => Wallet::DEFAULT_CURRENCY]);
+        });
+    }
 }
